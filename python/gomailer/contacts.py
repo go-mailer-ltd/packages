@@ -1,22 +1,14 @@
-import requests
+from .request import post
 
 
 class Contacts:
-    base_url = 'https://api.go-mailer.com'
-
     def __init__(self, api_key):
         self.api_key = api_key
 
-    def synchronize(self, email, data={}):
+    def synchronize(self, email, data=None, idempotency_key=None):
         if not email:
             raise Exception('Email must be specified.')
-        elif not bool(data):
+        if not data:
             raise Exception('User data must be specified.')
 
-        body = data
-        body['email'] = email
-        headers = {'Authorization': f'Bearer {self.api_key}'}
-
-        response = requests.post(
-            f'{self.base_url}/v1/contacts', json=body, headers=headers)
-        return response
+        return post(self.api_key, '/contacts', {**data, 'email': email}, idempotency_key)

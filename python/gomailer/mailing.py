@@ -1,29 +1,22 @@
-import requests
+from .request import post
 
 
 class Mailing:
-    base_url = 'https://api.go-mailer.com'
-
     def __init__(self, api_key):
         self.api_key = api_key
 
-    def send_transactional_email(self, template_code, recipient_email, data={}, html_markup='', attachments=[], bcc=''):
+    def send_transactional_email(self, template_code, recipient_email, data=None, html_markup='', attachments=None, bcc='', idempotency_key=None):
         if not template_code:
             raise Exception('Template code is required.')
-        elif not recipient_email:
-            raise Exception('Recipient email is required')
+        if not recipient_email:
+            raise Exception('Recipient email is required.')
 
         body = {
             'template_code': template_code,
             'recipient_email': recipient_email,
-            'data': data,
+            'data': data or {},
             'html': html_markup,
-            'attachments': attachments,
+            'attachments': attachments or [],
             'bcc': bcc
         }
-
-        headers = {'Authorization': f'Bearer {self.api_key}'}
-
-        response = requests.post(
-            f"{self.base_url}/v1/transactionals", json=body, headers=headers)
-        return response
+        return post(self.api_key, '/transactionals', body, idempotency_key)

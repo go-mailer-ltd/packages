@@ -1,6 +1,8 @@
 from .automation import Automation
 from .contacts import Contacts
 from .mailing import Mailing
+from .sms import SMS
+from .whatsapp import WhatsApp
 
 
 class Client:
@@ -15,3 +17,9 @@ class Client:
 
     def mailing(self):
         return Mailing(self.api_key)
+
+    def sms(self):
+        return SMS(self.api_key)
+
+    def whatsapp(self):
+        return WhatsApp(self.api_key)
