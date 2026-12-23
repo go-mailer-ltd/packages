@@ -20,76 +20,74 @@ yarn add @go-mailer/go-mailer
 or
 
 ```
-npm install -y @go-mailer/go-mailer
+npm install @go-mailer/go-mailer
 ```
 
 ### **Basic Usage**
 <hr>
 
+Use your **private API key**, from Settings > Developer in your Go-Mailer account. Keep it on your server: never put it in a website or app.
+
+```js
+const { Client } = require('@go-mailer/go-mailer');
+
+const client = new Client('YOUR_PRIVATE_API_KEY');
+```
+
 #### **Synchronize contacts**
-You are able seamlessly synchronize your user's data with Go-Mailer. This helper would create a new Go-Mailer contact if none exists with the specified email address OR it will update the Go-Mailer contact with the necessary data if a Go-Mailer contact exists with the specified email.
+Creates the contact, or updates the one with this email address. You can store any custom attribute.
 
-**NOTE:**
-* Go-Mailer contacts are uniquely identified by their email address in order to avoid duplicate communications.
-* You can store any custom attribute.  
+```js
+const response = await client.contacts().synchronize('johndoe@example.com', {
+  firstname: 'John',
+  lastname: 'Doe',
+  plan: 'gold'
+});
 ```
-import { Client } from @go-mailer/go-mailer;
 
-const data = {
-  'firstname': 'John',
-  'lastname': 'Doe,
-  'last_login': '12-12-2024T12:12:12:0000Z',
-  // other attributes
-};
-
-const client = new Client('YOUR_API_KEY');
-const response = client.contacts().synchronize(<email_address>, data);
-
-if (response['status_code'] === 200) {
-  // handle success
-}
- 
-```
-You can find more information [here](https://go-mailer.com/developers/reference/contacts)
-
+[Contacts reference](https://go-mailer.com/developers/reference/contacts)
 
 #### **Send a transactional email**
-Quickly and reliably send transactional emails to your users using Go-Mailer. This helper would send a transactional email to the specified recipient.
+The recipient doesn't have to be a contact.
 
-**NOTE:**
-* If no Go-Mailer contact exists for the specified email address, a new one will be created.  
-
+```js
+await client.mailing().sendTransactionalEmail({
+  template_code: 'BIRTHDAY_EMAIL',
+  recipient_email: 'johndoe@example.com',
+  data: { firstname: 'John' }
+});
 ```
-import { Client } from @go-mailer/go-mailer;
-  
-const client = new Client('YOUR_API_KEY');
-const response = client.mailing().send_transactional_email(<template_code>, <recipient_email>, <context data>, <html markup>, <attachments>, <bcc email>);
 
-if (response['status_code'] === 200) {
-  // handle success
-}
+[Transactional email reference](https://go-mailer.com/developers/reference/transactionals)
+
+#### **Send a transactional SMS or WhatsApp message**
+```js
+await client.sms().send({ code: 'BIRTHDAY_SMS', to: '234xxxxxxxxxx', context: { firstname: 'John' } });
+await client.whatsapp().send({ code: 'ORDER_SHIPPED', to: '234xxxxxxxxxx', context: { firstname: 'John' } });
 ```
-You can find more information [here](https://go-mailer.com/developers/reference/transactionals)
 
-
+[SMS reference](https://go-mailer.com/developers/reference/sms) and [WhatsApp reference](https://go-mailer.com/developers/reference/whatsapp)
 
 #### **Notify Go-Mailer of an event**
-Notify Go-Mailer of an event that has occured on your application. This is useful to react to such events such as sending a transactional email, SMS messages etc. You need to pass the event code, the affected user's email and all other relevent context data around the event occurence.
+Starts the automations listening for the event. An event code that doesn't exist yet is created.
 
-**NOTE:**
-* A new event will be created on your Go-Mailer account the event code does not exist.  
-
+```js
+await client.automation().triggerEvent('makes_purchase', 'johndoe@example.com', { item: 'iPhone' });
 ```
-import { Client } from @go-mailer/go-mailer;
 
-const client = new Client('YOUR_API_KEY');
-const response = client.automation().trigger_event(<event_code>, <user_email>, <context data>);
+[Automation events reference](https://go-mailer.com/developers/reference/automations)
 
-if (response['status_code'] === 200) {
-  // handle success
-}
+#### **Retry safely**
+Pass an idempotency key, any text unique to the operation such as your order ID. If you repeat the call with the same key within 24 hours, the message is sent only once.
+
+```js
+await client.sms().send(message, { idempotency_key: 'order-10293' });
 ```
-You can find more information [here](https://go-mailer.com/developers/reference/automations)
+
+### **Errors**
+<hr>
+
+A refused request rejects with an axios error. The reason is in `error.response.data.error`.
 
 ### **License**
 <hr>

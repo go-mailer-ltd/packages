@@ -3,7 +3,8 @@ from setuptools import setup, find_packages
 setup(
     name="gomailer",
     version="2.0.0",
-    packages=find_packages(),
+    packages=find_packages(include=["gomailer"]),
+    install_requires=["requests"],
     author="Go-Mailer Limited",
     author_email="info@go-mailer.com",
     description="The Go-Mailer Utility library",
