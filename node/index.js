@@ -1,3 +1,3 @@
-const { Client } = require("./src/client");
+const { Client, GMClient } = require("./src/client");
 
-module.exports = { Client };
+module.exports = { Client, GMClient };

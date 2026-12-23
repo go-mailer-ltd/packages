@@ -1,7 +1,14 @@
 {
   "name": "@go-mailer/go-mailer",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
   "repository": "git@github.com:go-mailer-ltd/package.git",
   "author": "Nathan Oguntuberu <nateoguns.work@gmail.com>",
   "license": "MIT",
